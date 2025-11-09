@@ -1,73 +1,165 @@
-# React + TypeScript + Vite
+# 🗓️ Metly Scheduler
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+[![Built with React](https://img.shields.io/badge/Frontend-React-blue?logo=react)](https://react.dev/)
+[![Backend NestJS](https://img.shields.io/badge/Backend-NestJS-red?logo=nestjs)](https://nestjs.com/)
+[![Database Prisma](https://img.shields.io/badge/ORM-Prisma-green?logo=prisma)](https://www.prisma.io/)
+[![Styled with Tailwind](https://img.shields.io/badge/UI-TailwindCSS-06B6D4?logo=tailwindcss)](https://tailwindcss.com/)
+[![State Redux Toolkit](https://img.shields.io/badge/State-Redux_Toolkit-purple?logo=redux)](https://redux-toolkit.js.org/)
 
-Currently, two official plugins are available:
+> **Metly Scheduler** — a lightweight, timezone-aware scheduling app for booking, cancellation, and rescheduling of meetings.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## ⚙️ Setup & Run
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 🧠 Backend (NestJS + Prisma)
 
-## Expanding the ESLint configuration
+```bash
+# Install dependencies
+cd backend
+npm install
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+# Generate Prisma schema & migrate database
+npx prisma migrate dev
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+# Run the server
+npm run start:dev
+````
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+➡️ **Backend runs at:** [http://localhost:3000](http://localhost:3000)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+---
+
+### 💻 Frontend (React + Vite + Tailwind + Shadcn UI)
+
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+➡️ **Frontend runs at:** [http://localhost:5173](http://localhost:5173)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 🧩 Architecture Overview
+
+```text
+Frontend (React + Redux Toolkit + Tailwind)
+        │
+        ▼
+Backend (NestJS REST API)
+        │
+        ▼
+  Prisma ORM → SQLite/PostgreSQL
 ```
+
+### 🔹 Backend Modules
+
+* **OrganizerService** → CRUD + working hours + blackout management
+* **BookingService** → Booking creation, cancellation, rescheduling
+* **SlotService** → Timezone-aware slot generation (via Luxon)
+
+### 🔹 Frontend Pages
+
+* `/` — Role-based home
+* `/booking` — Invitee books a slot
+* `/organizer/dashboard` — Organizer manages bookings
+* `/organizer/create` — Setup organizer & availability
+
+---
+
+## 🗃️ Data Model & Concurrency
+
+### **Organizer**
+
+```ts
+{
+  id: number;
+  name: string;
+  email: string;
+  timezone: string;
+  meetingDuration: number;
+  bufferMinutes: number;
+  minNoticeMinutes: number;
+  workingHours: Record<string, { start: string; end: string }>;
+  blackoutDates?: Record<string, string>;
+}
+```
+
+### **Booking**
+
+```ts
+{
+  id: number;
+  organizerId: number;
+  inviteeName: string;
+  inviteeEmail: string;
+  startTime: string;
+  endTime: string;
+  status: "CONFIRMED" | "CANCELED" | "RESCHEDULED";
+}
+```
+
+### 🔒 Concurrency Handling
+
+* Booking creation uses **Prisma transaction** to ensure atomic updates.
+* Overlap prevention:
+
+  ```ts
+  startTime < existing.endTime && endTime > existing.startTime
+  ```
+* Organizer deletion cascades to related bookings.
+
+---
+
+## 🧪 Testing Instructions
+
+### Manual Test Flow
+
+1. Start both backend & frontend.
+2. Switch **role** (invitee/organizer) via header dropdown.
+3. As Invitee → `/booking`:
+
+   * Select slot → Confirm booking.
+4. As Organizer → `/organizer/dashboard`:
+
+   * View, cancel, or reschedule bookings.
+5. Refresh page → verify booking persistence.
+
+### Automated Tests (optional)
+
+```bash
+# Run backend unit tests
+npm run test
+```
+
+---
+
+**Verification:**
+All outputs were manually reviewed, linted, and tested in a live local environment.
+
+---
+
+## ⚠️ Known Limitations & Next Steps
+
+### Current
+
+* No authentication (single organizer context).
+* No email/calendar integrations.
+* Manual reschedule date input (improvable UX).
+* Minimal input validation.
+
+### Next Steps 🚀
+
+* Add **JWT-based authentication**.
+* Integrate **Google Calendar API**.
+* Replace modal inputs with **date/time pickers**.
+* Add e2e tests (Cypress / Playwright).
+* Deploy to **Vercel + Render + PostgreSQL**.
+
+---
+
+🧠 **Metly Scheduler** — a clean, full-stack demo of timezone-aware scheduling, built with TypeScript, React, NestJS, and Prisma.
+
+---
