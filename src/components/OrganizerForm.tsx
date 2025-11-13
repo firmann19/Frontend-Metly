@@ -160,6 +160,7 @@ const OrganizerForm: React.FC<OrganizerFormProps> = ({ onSuccess }) => {
               onChange={(e) => setName(e.target.value)}
               required
               placeholder="John Doe"
+              className="mt-2"
             />
           </div>
 
@@ -171,6 +172,7 @@ const OrganizerForm: React.FC<OrganizerFormProps> = ({ onSuccess }) => {
               onChange={(e) => setEmail(e.target.value)}
               required
               placeholder="john@example.com"
+              className="mt-2"
             />
           </div>
 
@@ -179,6 +181,7 @@ const OrganizerForm: React.FC<OrganizerFormProps> = ({ onSuccess }) => {
             <Input
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
+              className="mt-2"
             />
           </div>
 
@@ -189,6 +192,7 @@ const OrganizerForm: React.FC<OrganizerFormProps> = ({ onSuccess }) => {
                 type="number"
                 value={meetingDuration}
                 onChange={(e) => setMeetingDuration(Number(e.target.value))}
+                className="mt-2"
               />
             </div>
             <div>
@@ -197,6 +201,7 @@ const OrganizerForm: React.FC<OrganizerFormProps> = ({ onSuccess }) => {
                 type="number"
                 value={bufferMinutes}
                 onChange={(e) => setBufferMinutes(Number(e.target.value))}
+                className="mt-2"
               />
             </div>
             <div>
@@ -205,6 +210,7 @@ const OrganizerForm: React.FC<OrganizerFormProps> = ({ onSuccess }) => {
                 type="number"
                 value={minNoticeMinutes}
                 onChange={(e) => setMinNoticeMinutes(Number(e.target.value))}
+                className="mt-2"
               />
             </div>
           </div>
